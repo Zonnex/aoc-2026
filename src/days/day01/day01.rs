@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crate::Puzzle;
 
 pub struct Day01 {
@@ -12,12 +14,43 @@ impl Default for Day01 {
     }
 }
 
+fn p1(input: &[(usize, usize)]) -> usize {
+    input.iter()
+        .rev()
+        .take(3)
+        .map(|(id, _count)| id)
+        .product()
+}
+
+fn p2(input: &[(usize, usize)]) -> usize {
+    input.iter()
+        .take(3)
+        .map(|(id, _count)| id)
+        .product()
+}
+
 impl Puzzle for Day01 {
-    type Part1 = u64;
-    type Part2 = u64;
+    type Part1 = usize;
+    type Part2 = usize;
 
     fn solve(self) -> (Self::Part1, Self::Part2) {
-        (0, 0)
+        let ids = self.input
+            .lines()
+            .map(str::parse::<usize>)
+            .map(Result::unwrap);
+
+        let mut m: HashMap<usize, usize> = HashMap::new();
+        for x in ids {
+            *m.entry(x).or_default() += 1;
+        }
+
+        let mut pairs = m.into_iter().collect::<Vec<_>>();
+        pairs.sort_unstable_by_key(|&(_, count)| count);
+
+        let p1 = p1(&pairs);
+        let p2 = p2(&pairs);
+
+        (p1, p2)
     }
 }
 
@@ -31,7 +64,7 @@ mod tests {
     fn test_name() {
         let puzzle = Day01 { input: TEST_INPUT };
         let (part1, part2) = puzzle.solve();
-        assert_eq!(part1, 0);
-        assert_eq!(part2, 0);
+        assert_eq!(part1, 186276);
+        assert_eq!(part2, 193050);
     }
 }
