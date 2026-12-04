@@ -20,4 +20,5 @@ target
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 
-**/_input.txt
+# Puzzle inputs must not be committed
+input/*/input.txt

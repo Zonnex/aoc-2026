@@ -1,44 +1,65 @@
-mod days;
 mod util;
 
 use std::env;
 use std::fmt::Display;
+use std::fs;
 use std::time::Instant;
 
-pub trait Puzzle {
-    type Part1: Display;
-    type Part2: Display;
+/// Registers the days: declares `mod days { pub mod dayNN; }`, the list of all days,
+/// and the dispatch from day number to that day's `solve`.
+macro_rules! days {
+    ($($n:literal => $m:ident),* $(,)?) => {
+        mod days { $(pub mod $m;)* }
 
-    fn solve(self) -> (Self::Part1, Self::Part2);
+        const ALL: &[u8] = &[$($n),*];
+
+        fn dispatch(day: u8) -> Option<f64> {
+            match day {
+                $($n => run(day, days::$m::solve),)*
+                _ => panic!("Day {day} is not implemented"),
+            }
+        }
+    };
+}
+
+days! {
+    1 => day01,
+    2 => day02,
+    3 => day03,
+    4 => day04,
+}
+
+/// Reads the input before starting the clock, so only `solve` is timed.
+/// Returns the elapsed time in ms, or `None` when the input file is missing.
+fn run<A: Display, B: Display>(day: u8, solve: fn(&str) -> (A, B)) -> Option<f64> {
+    let path = format!("input/day{day:02}/input.txt");
+    let Ok(input) = fs::read_to_string(&path) else {
+        println!("\n=== Day {day:02} ===\n  · Skipped: missing {path}");
+        return None;
+    };
+
+    let time = Instant::now();
+    let (p1, p2) = solve(&input);
+    let elapsed_ms = time.elapsed().as_secs_f64() * 1000.0;
+
+    println!("\n=== Day {day:02} ===");
+    println!("  · Part 1: {p1}");
+    println!("  · Part 2: {p2}");
+    println!("  · Elapsed: {elapsed_ms:.4} ms");
+
+    Some(elapsed_ms)
 }
 
 fn main() {
-    let args = env::args().collect::<Vec<_>>();
-    if args.len() < 2 {
-        panic!("Please provide the day(s) to run as a command-line argument.");
-    }
+    let days: Vec<u8> = match env::args().skip(1).collect::<Vec<_>>() {
+        args if args.is_empty() => ALL.to_vec(),
+        args => args
+            .iter()
+            .map(|x| x.parse().unwrap_or_else(|_| panic!("Not a valid day: {x}")))
+            .collect(),
+    };
 
-    let days: Vec<u8> = args[1..].iter()
-        .map(|x| x.parse().unwrap_or_else(|v| panic!("Not a valid day: {}", v)))
-        .collect();
+    let runtime = days.into_iter().filter_map(dispatch).fold(0.0, |acc, ms| acc + ms);
 
-    let mut runtime = 0.0;
-
-    for day in days {
-        let puzzle = days::get_puzzle(day);
-        let time = Instant::now();
-
-        let (p1, p2) = puzzle.solve();
-
-        let elapsed_ms = time.elapsed().as_nanos() as f64 / 1_000_000.0;
-        
-        println!("\n=== Day {:02} ===", day);
-        println!("  · Part 1: {}", p1);
-        println!("  · Part 2: {}", p2);
-        println!("  · Elapsed: {:.4} ms", elapsed_ms);
-
-        runtime += elapsed_ms;
-    }
-
-    println!("Total runtime: {:.4} ms", runtime);
+    println!("\nTotal runtime: {runtime:.4} ms");
 }

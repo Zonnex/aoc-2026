@@ -1,4 +1,6 @@
-mod grid;
-mod hash;
-mod heap;
-mod point;
+#![allow(dead_code)]
+
+pub mod grid;
+pub mod hash;
+pub mod heap;
+pub mod point;
