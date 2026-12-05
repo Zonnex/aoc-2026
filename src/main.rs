@@ -27,6 +27,7 @@ days! {
     2 => day02,
     3 => day03,
     4 => day04,
+    5 => day05,
 }
 
 /// Reads the input before starting the clock, so only `solve` is timed.
