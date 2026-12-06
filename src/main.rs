@@ -28,6 +28,13 @@ days! {
     3 => day03,
     4 => day04,
     5 => day05,
+    6 => day06,
+    7 => day07,
+    8 => day08,
+    9 => day09,
+    10 => day10,
+    11 => day11,
+    12 => day12,
 }
 
 /// Reads the input before starting the clock, so only `solve` is timed.

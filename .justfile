@@ -19,6 +19,7 @@ new day:
 
     mkdir -p "input/day$dd"
     touch "input/day$dd/example.txt"
+    touch "input/day$dd/input.txt"
 
     cat > "$file" <<EOF
     pub fn solve(input: &str) -> (usize, usize) {
